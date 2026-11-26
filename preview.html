@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARTCare — Current ART (Visit)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f8fc; color: #102344; font: 16px system-ui, sans-serif; }
+  main { max-width: 780px; margin: 24px auto; padding: 0 16px; }
+  .brand { padding-bottom: 12px; border-bottom: 1px solid #c2d2e6; font-size: 22px; font-weight: 750; }
+  .brand span { color: #075cbf; }
+  h1 { margin: 18px 0 6px; font-size: 27px; }
+  p { margin: 0 0 16px; color: #42546c; font-size: 14px; }
+  .panel { padding: 8px; border: 1px solid #b6cde8; border-radius: 12px; background: #e3effc; }
+  table { width: 100%; table-layout: fixed; border-spacing: 0; border: 1px solid #b6cde8; border-radius: 8px; overflow: hidden; background: white; }
+  th, td { padding: 8px 12px; text-align: left; }
+  th { background: #d2e4f9; }
+  th:first-child { width: 52%; }
+  td { height: 55px; border-top: 1px solid #d9e3ef; }
+  th + th, td + td { border-left: 1px solid #d9e3ef; }
+  label { display: flex; align-items: center; gap: 10px; min-height: 36px; font-weight: 650; cursor: pointer; }
+  input[type="checkbox"] { accent-color: #075cbf; width: 19px; height: 19px; margin: 0; cursor: pointer; }
+  select { width: 100%; max-width: 245px; min-height: 36px; padding: 4px 7px; border: 1px solid #849fbd; border-radius: 6px; color: inherit; background: white; font: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid #075cbf; outline-offset: 2px; }
+  tr:has(input:checked) { background: #f5faff; }
+  .note { margin: 10px 4px 0; }
+</style>
+<main>
+  <div class="brand">ART<span>Care</span></div>
+  <h1>Current ART (Visit)</h1>
+  <p>Check a drug to show its strength options.</p>
+  <form class="panel">
+    <table>
+      <thead><tr><th scope="col">Drug</th><th scope="col">Strength</th></tr></thead>
+      <tbody id="drug-rows">
+        <tr id="other-row">
+          <td><select id="other" aria-label="Other drug"></select></td>
+          <td id="other-strength"></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">The demo uses TDF, DTG, and EFV as sample options under Other.</p>
+  </form>
+</main>
+<script>
+  const drugs = [
+    ['ABC', ['60', '120', '300']],
+    ['AZT', ['60', '300']],
+    ['3TC', ['30', '60', '150', '300']],
+    ['FTC', ['200']],
+    ['ATV/r', ['300/100']],
+    ['LPV/r', ['40/10', '80/20', '100/25', '200/50']],
+    ['NVP', ['50', '200']]
+  ];
+  const otherDrugs = {
+    TDF: ['300'],
+    DTG: ['10', '50'],
+    EFV: ['200', '400', '600']
+  };
+
+  function strengthSelect(drug, strengths) {
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', `${drug} strength`);
+    select.add(new Option('Select strength', ''));
+    for (const strength of strengths) {
+      select.add(new Option(`${strength} mg`, strength));
+    }
+    return select;
+  }
+
+  const otherRow = document.getElementById('other-row');
+  for (const [drug, strengths] of drugs) {
+    const row = document.createElement('tr');
+    const drugCell = row.insertCell();
+    const strengthCell = row.insertCell();
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    label.append(checkbox, drug);
+    drugCell.append(label);
+
+    const select = strengthSelect(drug, strengths);
+    select.hidden = true;
+    strengthCell.append(select);
+    checkbox.addEventListener('change', () => {
+      select.hidden = !checkbox.checked;
+      if (!checkbox.checked) select.value = '';
+    });
+
+    otherRow.before(row);
+  }
+
+  const other = document.getElementById('other');
+  const otherStrength = document.getElementById('other-strength');
+  other.add(new Option('Select other drug', ''));
+  for (const drug of Object.keys(otherDrugs)) {
+    other.add(new Option(drug, drug));
+  }
+  other.addEventListener('change', () => {
+    otherStrength.replaceChildren();
+    if (other.value) {
+      otherStrength.append(strengthSelect(other.value, otherDrugs[other.value]));
+    }
+  });
+</script>
+</html>
